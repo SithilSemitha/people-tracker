@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="brand-mark">◉</span><span>People Tracker</span></div><span class="local-pill">LOCAL WORKSPACE</span></header>
+  <main class="shell">
+    <div class="page-intro"><div><p class="eyebrow">OFFICE TRACKING</p><h1>Employees and visitors</h1><p class="lede">Register people and review camera sightings. Face matches establish identity; tracked estimates expire when continuity is lost.</p></div><div class="privacy-note">Frames are processed on this server.</div></div>
+    <div class="layout">
+      <section class="panel live-panel" aria-labelledby="live-title">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE VIEW</p><h2 id="live-title">Camera feeds</h2></div><button id="find-cameras" class="button secondary" type="button">Find cameras</button></div>
+        <p id="camera-help" class="camera-help" role="status">Press Find cameras, allow access, then choose a device in each panel.</p>
+        <p class="role-legend"><span class="employee">Green: Employee</span><span class="visitor">Blue: Visitor</span><span class="unknown">Amber: Unknown or unclassified</span></p>
+        <div class="camera-grid">
+          <article class="camera-card" aria-labelledby="camera-title-1">
+            <div class="camera-card-heading"><h3 id="camera-title-1">Camera 1</h3><span id="camera-status-1" class="status"><span class="status-dot"></span><span class="status-text">Camera off</span></span></div>
+            <div class="camera-controls"><label for="camera-select-1">Device</label><select id="camera-select-1" aria-label="Camera 1 device"><option value="">Default camera</option></select><button id="start-camera-1" class="button primary" type="button">Start</button><button id="stop-camera-1" class="button secondary" type="button" disabled>Stop</button></div>
+            <div class="feed-frame"><img id="annotated-feed-1" alt="Camera 1 with tracked people" hidden><div id="feed-placeholder-1" class="feed-placeholder"><div class="placeholder-icon">▣</div><strong>Camera 1 is off</strong><span>Choose a device and press Start.</span></div><video id="source-video-1" autoplay playsinline muted hidden></video></div>
+            <div class="feed-footer"><span id="people-count-1">0 people visible</span><span>Camera 1 track IDs</span></div>
+            <ul id="tracks-1" class="track-list" aria-label="Camera 1 identities"></ul>
+          </article>
+          <article class="camera-card" aria-labelledby="camera-title-2">
+            <div class="camera-card-heading"><h3 id="camera-title-2">Camera 2</h3><span id="camera-status-2" class="status"><span class="status-dot"></span><span class="status-text">Camera off</span></span></div>
+            <div class="camera-controls"><label for="camera-select-2">Device</label><select id="camera-select-2" aria-label="Camera 2 device"><option value="">Select second camera</option></select><button id="start-camera-2" class="button primary" type="button">Start</button><button id="stop-camera-2" class="button secondary" type="button" disabled>Stop</button></div>
+            <div class="feed-frame"><img id="annotated-feed-2" alt="Camera 2 with tracked people" hidden><div id="feed-placeholder-2" class="feed-placeholder"><div class="placeholder-icon">▣</div><strong>Camera 2 is off</strong><span>Choose another device and press Start.</span></div><video id="source-video-2" autoplay playsinline muted hidden></video></div>
+            <div class="feed-footer"><span id="people-count-2">0 people visible</span><span>Camera 2 track IDs</span></div>
+            <ul id="tracks-2" class="track-list" aria-label="Camera 2 identities"></ul>
+          </article>
+        </div>
+      </section>
+      <aside class="panel gallery-panel" aria-labelledby="gallery-title">
+        <div class="panel-heading"><div><p class="eyebrow">PEOPLE LIBRARY</p><h2 id="gallery-title">Saved people</h2></div><span id="saved-count" class="count-badge">0</span></div>
+        <form id="add-person-form" class="person-form">
+          <label for="person-select">Add image to</label><select id="person-select"><option value="">New person</option></select>
+          <label for="person-name">New person's name</label><input id="person-name" name="name" maxlength="80" placeholder="e.g. Alex" required>
+          <label for="person-role">Role assigned by reception</label><select id="person-role"><option value="visitor">Visitor</option><option value="employee">Employee</option><option value="unclassified">Unclassified</option></select>
+          <label for="person-reference">Employee or visitor reference (optional)</label><input id="person-reference" maxlength="80" placeholder="e.g. Employee 104">
+          <span class="image-hint">New visitors must be checked in after enrollment. Existing records need an explicit role assignment.</span>
+          <label for="person-image">Face image</label><input id="person-image" name="image" type="file" accept="image/*">
+          <label for="enrollment-camera">Capture from</label><select id="enrollment-camera" aria-label="Camera for enrollment"><option value="">Start a camera to capture</option></select>
+          <button id="capture-person" class="button secondary full" type="button" disabled>Capture from selected camera</button>
+          <button id="start-scan" class="button secondary full" type="button" disabled>Start multi-angle face scan</button>
+          <span class="image-hint">Uses five 2D views for matching. A webcam cannot capture a true depth scan.</span>
+          <div id="scan-panel" class="scan-panel" hidden>
+            <strong id="scan-progress" role="status" aria-live="polite"></strong>
+            <p id="scan-instruction"></p>
+            <div class="scan-actions"><button id="scan-capture" class="button primary" type="button">Capture this angle</button><button id="scan-cancel" class="button secondary" type="button">Stop scan</button></div>
+            <span class="image-hint">Hold still in good light. Keep only one face in the frame. Each accepted view is saved immediately.</span>
+          </div>
+          <span id="selected-image" class="image-hint">Capture several images with natural changes in face angle. Each image needs exactly one clear face.</span>
+          <button class="button primary full" type="submit">Save selected image</button>
+        </form>
+        <div id="people-list" class="people-list"></div>
+      </aside>
+    </div><p id="message" class="message" role="status" aria-live="polite"></p>
+    <section class="panel sightings-panel" aria-labelledby="sightings-title">
+      <div class="panel-heading"><div><p class="eyebrow">OBSERVATIONS</p><h2 id="sightings-title">Recent sightings</h2></div><button id="refresh-sightings" class="button secondary" type="button">Refresh</button></div>
+      <p class="lede">Last observed positions, not guaranteed current locations. Unknown faces are not saved. This view shows the latest 100 observations from the last 30 days; older entries are removed on refresh.</p>
+      <p id="sightings-status" role="status"></p>
+      <div class="table-scroll"><table><thead><tr><th>Person</th><th>Current role</th><th>Camera</th><th>First seen</th><th>Last seen</th><th>Last face match</th><th>Evidence</th></tr></thead><tbody id="sightings-body"></tbody></table></div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body></html>

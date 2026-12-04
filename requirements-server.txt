@@ -1,0 +1,4 @@
+-r requirements.txt
+# Version exercised with the bundled BoT-SORT configuration and YOLO11 weights.
+ultralytics==8.4.226
+gunicorn==27.0.1; sys_platform != "win32"

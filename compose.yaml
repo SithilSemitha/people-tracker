@@ -1,0 +1,17 @@
+services:
+  tracker:
+    build: .
+    image: office-tracker:local
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    init: true
+    volumes:
+      - ./data:/app/data
+      - ./office.env:/run/config/office.env:ro
+      - ./lan-cert.pem:/run/tls/lan-cert.pem:ro
+      - ./lan-key.pem:/run/tls/lan-key.pem:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

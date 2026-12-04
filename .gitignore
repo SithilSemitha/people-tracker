@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+data/
+*.pt
+models/
+office.env
+*.pem
+data-backup*/
+artifacts/
+office-update.tar.gz
+docker-build.log
+office-tracker-image.tar

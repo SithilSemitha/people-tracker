@@ -1,0 +1,19 @@
+[Unit]
+Description=Office employee and visitor tracking
+After=network.target
+
+[Service]
+User=hs2
+WorkingDirectory=/home/hs2/camera-tracking
+EnvironmentFile=/home/hs2/camera-tracking/office.env
+Environment=OPENBLAS_NUM_THREADS=1
+ExecStart=/home/hs2/camera-tracking/.venv/bin/gunicorn --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:5000 --certfile lan-cert.pem --keyfile lan-key.pem web_app:create_app()
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
